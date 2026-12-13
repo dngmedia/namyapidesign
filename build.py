@@ -22,6 +22,8 @@ SITE = {
     "instagram": "namyapidesign",
     "map_query": "",                 # örn: "Nam Yapı Design Nilüfer Bursa" (boşsa harita gizlenir)
     "updated": "2026-12-13",
+    "lead_webhook": "",              # isteğe bağlı: Google Apps Script web app adresi (talepler tabloya da kaydedilir)
+    "districts": ["Nilüfer","Osmangazi","Yıldırım","Mudanya","Gemlik","Gürsu","Kestel","İnegöl","Mustafakemalpaşa","Karacabey","Orhangazi","İznik","Bursa dışı"],
 }
 # ================================================================================
 
@@ -139,7 +141,7 @@ def header(path):
       <a href="/ilham-galerisi/"{on("/ilham-galerisi/")}>İlham</a>
       <div class="dd{tool_on}"><button aria-expanded="false" aria-controls="dd2">Araçlar {CHEV}</button><div class="dd-m" id="dd2">{dd(TOOLS_NAV[:3])}</div></div>
       <a href="/rehber/"{on("/rehber/")}>Rehber</a>
-      <a href="/iletisim/" class="cta">Teklif alın</a>
+      <a href="/teklif-al/" class="cta">Teklif alın</a>
     </nav>
     <button class="burger" aria-label="Menüyü aç" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
   </div>
@@ -205,7 +207,7 @@ def page(path, title, desc, main, crumbs=None, ld=None, og="e2", home=False, hea
               "primaryImageOfPage":{"@type":"ImageObject","url":OG(og)},"dateModified":SITE["updated"]}]
     if crumbs: graph.append(crumbs_ld(crumbs))
     if ld: graph += ld
-    cfg = json.dumps({"wa":SITE["whatsapp"],"email":SITE["email"]})
+    cfg = json.dumps({"wa":SITE["whatsapp"],"email":SITE["email"],"hook":SITE["lead_webhook"]})
     doc = f'''<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -237,7 +239,7 @@ def page(path, title, desc, main, crumbs=None, ld=None, og="e2", home=False, hea
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/site.css?v=4">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph},ensure_ascii=False)}</script>
 <script>window.NAM={cfg};</script>
 {head_extra}
@@ -249,7 +251,7 @@ def page(path, title, desc, main, crumbs=None, ld=None, og="e2", home=False, hea
 </main>
 {footer()}
 {foot_extra}
-<script src="/assets/site.js?v=3" defer></script>
+<script src="/assets/site.js?v=4" defer></script>
 </body>
 </html>'''
     PAGES.append(path)
@@ -267,7 +269,7 @@ def ph(h1, lead, cr, img=None):
     return f'<section class="ph{" img" if img else ""}">{im}<div class="wrap">{crumbs_html(cr)}<h1>{h1}</h1><p class="lead">{lead}</p></div></section>'
 
 def cta_band(h="Projenizi birlikte planlayalım", sub_btn=("/yapi-maliyeti-hesaplama/","Maliyetinizi hesaplayın")):
-    return f'''<section class="cta-band"><div class="wrap"><h2>{h}</h2><div class="acts"><a class="btn fill" href="/iletisim/">Teklif alın</a><a class="btn ghost" href="{sub_btn[0]}">{sub_btn[1]}</a></div></div></section>'''
+    return f'''<section class="cta-band"><div class="wrap"><h2>{h}</h2><div class="acts"><a class="btn fill" href="/teklif-al/">Teklif alın</a><a class="btn ghost" href="{sub_btn[0]}">{sub_btn[1]}</a></div></div></section>'''
 
 # ================================================================
 # HİZMETLER
@@ -507,7 +509,7 @@ def build_home():
   <div class="hero-txt">
     <h1>Çizgiden yapıya, tek elden.</h1>
     <p>{CITY}'da evler, kafeler, mağazalar ve ofisler tasarlıyor, anahtar teslim uyguluyoruz. İlk eskizden açılış gününe kadar tek muhatabınız biziz.</p>
-    <div class="hero-act"><a href="/iletisim/" class="btn fill">Projenizi anlatın</a><a href="/projeler/" class="btn ghost">Projeleri inceleyin</a></div>
+    <div class="hero-act"><a href="/teklif-al/" class="btn fill">Projenizi anlatın</a><a href="/projeler/" class="btn ghost">Projeleri inceleyin</a></div>
   </div>
   <div class="hero-vis">
     {IMG("e2",eager=True,cls="on",sizes="(max-width:960px) 100vw, 50vw")}
@@ -643,7 +645,7 @@ def build_services():
   <aside class="aside">
     <h3>{s["name"]} için teklif alın</h3>
     <p>Projenizi kısaca anlatın, size bir iş günü içinde dönüş yapalım.</p>
-    <a class="btn fill" href="/iletisim/">Teklif alın</a>
+    <a class="btn fill" href="/teklif-al/">Teklif alın</a>
     <a class="btn ghost" href="/yapi-maliyeti-hesaplama/">Maliyeti hesaplayın</a>
     <nav aria-label="Diğer hizmetler">{side}</nav>
   </aside>
@@ -944,7 +946,7 @@ def build_projects():
   <aside class="aside">
     <h3>{x["name"]} projeniz için teklif alın</h3>
     <p>Kısaca anlatın, keşif için size bir iş günü içinde dönüş yapalım.</p>
-    <a class="btn fill" href="/iletisim/">Teklif alın</a>
+    <a class="btn fill" href="/teklif-al/?tur={x["slug"]}">Teklif alın</a>
     <a class="btn ghost" href="/tadilat-planlayici/">İş listenizi çıkarın</a>
     <nav aria-label="Diğer proje türleri">{side}</nav>
   </aside>
@@ -972,6 +974,120 @@ def build_projects():
              "hasOfferCatalog":{"@type":"OfferCatalog","name":x["name"],"itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":a,"description":b}} for a,b in x["scope"]]}},
             faq_ld(x["faq"])]
         page(path, x["title"], x["desc"], main, crumbs=cr, ld=ld, og=x["img"][0])
+
+
+WZ_TYPES = [("anahtar-teslim-villa","Villa / müstakil ev","Sıfırdan yapı, anahtar teslim"),
+            ("daire-tadilati","Daire tadilatı","Komple ya da kısmi yenileme"),
+            ("mutfak-tasarimi","Mutfak","Tasarım, dolap, tezgah"),
+            ("banyo-tasarimi","Banyo","Yalıtımdan armatüre"),
+            ("kafe-restoran","Kafe / restoran","Konseptten açılışa"),
+            ("magaza-showroom","Mağaza / showroom","Teşhir, vitrin, akış"),
+            ("ofis-tasarimi","Ofis","Çalışma alanı planlaması"),
+            ("otel-butik-otel","Otel / butik otel","Lobi, oda, ortak alan"),
+            ("klinik-salon","Klinik / salon","Kuaför, güzellik, klinik"),
+            ("diger","Başka bir şey","Kısaca anlatacağım")]
+
+def wz_radio(name, items, cols=""):
+    out=[]
+    for it in items:
+        v,t,d = (it+("",""))[:3] if isinstance(it,tuple) else (it,it,"")
+        slug = v if name=="tur" else ""
+        val = t if name=="tur" else v
+        out.append(f'<label class="wz-card"><input type="radio" name="{name}" value="{esc(val)}"{f" data-slug={slug}" if slug else ""}><span><b>{t}</b>{f"<small>{d}</small>" if d else ""}</span></label>')
+    return f'<div class="wz-opts{cols}">{"".join(out)}</div>'
+
+def wz_chips(name, items, kind="checkbox"):
+    return '<div class="chips">'+"".join(f'<label class="chip"><input type="{kind}" name="{name}" value="{esc(i)}"><span>{i}</span></label>' for i in items)+'</div>'
+
+def build_wizard():
+    cr=[("Ana sayfa","/"),("Teklif Al","/teklif-al/")]
+    dist="".join(f"<option>{d}</option>" for d in SITE["districts"])
+    main = f"""
+<section class="ph wz-ph"><div class="wrap">{crumbs_html(cr)}<h1>Projenizi anlatın, size özel teklif hazırlayalım</h1><p class="lead">Altı kısa adım, yaklaşık iki dakika. Cevaplarınız bu cihazda saklanır; istediğiniz an kaldığınız yerden devam edebilirsiniz.</p></div></section>
+<section class="sec tight"><div class="wrap wz-wrap">
+<form class="wz" id="wizard" novalidate>
+  <div class="wz-top"><span id="wzNum">Adım 1 / 6</span><button type="button" class="link" id="wzReset">Baştan başla</button></div>
+  <div class="q-bar"><i id="wzBar" style="width:0"></i></div>
+
+  <fieldset class="wz-step" data-step="1" data-req="tur" data-auto>
+    <legend>Ne yaptırmak istiyorsunuz?</legend>
+    <p class="wz-help">Size en yakın olanı seçin. Birden fazla işiniz varsa ana işi seçip ayrıntıyı sonra yazabilirsiniz.</p>
+    {wz_radio("tur", WZ_TYPES)}
+  </fieldset>
+
+  <fieldset class="wz-step" data-step="2" data-req="kapsam" data-auto hidden>
+    <legend>Bizden nasıl bir destek bekliyorsunuz?</legend>
+    <p class="wz-help">Emin değilseniz sorun değil; keşifte birlikte netleştiririz.</p>
+    {wz_radio("kapsam", [("Tasarım ve uygulama","Tasarım + uygulama","Anahtar teslim, tek ekip"),("Sadece tasarım / proje","Sadece tasarım / proje","Çizim, 3D ve teknik proje"),("Sadece uygulama","Sadece uygulama","Elimde hazır bir proje var"),("Henüz karar vermedim","Henüz karar vermedim","Seçenekleri konuşalım")], " two")}
+  </fieldset>
+
+  <fieldset class="wz-step" data-step="3" hidden>
+    <legend>Mekânı biraz tanıyalım</legend>
+    <div class="fld"><label class="lbl" for="wzArea">Yaklaşık alan (m²)</label>
+      <div class="range-row"><input type="range" id="wzAreaR" min="5" max="1000" step="5" value="100" aria-label="Alan kaydırıcı"><input type="number" id="wzArea" name="alan" min="1" inputmode="numeric" placeholder="Bilmiyorum"></div>
+      <p class="small">Bilmiyorsanız boş bırakın.</p></div>
+    <div class="fld"><label class="lbl" for="wzIlce">Konum</label><select id="wzIlce" name="ilce"><option value="">İlçe seçin</option>{dist}</select></div>
+    <div class="fld"><span class="lbl">Mekânın durumu</span>{wz_chips("durum",["Mekân / arsa hazır","Kiralama veya satın alma aşamasında","Henüz arıyorum"],"radio")}</div>
+  </fieldset>
+
+  <fieldset class="wz-step" data-step="4" data-req="zaman" hidden>
+    <legend>Ne zaman başlamak istiyorsunuz?</legend>
+    {wz_chips("zaman",["Hemen","1–3 ay içinde","3–6 ay içinde","Sadece fikir topluyorum"],"radio")}
+    <div class="fld" style="margin-top:30px"><span class="lbl">Bütçe</span>{wz_chips("butce",["Önce teklif görmek istiyorum","Belirli bir bütçem var"],"radio")}
+      <input type="text" id="wzBudget" name="butce_tutar" placeholder="Bütçeniz (isteğe bağlı)" hidden></div>
+    <p class="small">Yeni yapılar için yaklaşık maliyeti <a class="link" href="/yapi-maliyeti-hesaplama/" target="_blank">hesaplayıcıdan</a> görebilirsiniz.</p>
+  </fieldset>
+
+  <fieldset class="wz-step" data-step="5" hidden>
+    <legend>Aklınızdakini anlatın</legend>
+    <div class="fld"><label class="lbl" for="wzMsg">Projeniz hakkında (isteğe bağlı)</label><textarea id="wzMsg" name="mesaj" placeholder="Örneğin: 3+1 dairemizin mutfak ve banyosunu yenilemek, salonla mutfak arasını açmak istiyoruz."></textarea></div>
+    <div class="fld"><span class="lbl">İsterseniz ekleyin</span>{wz_chips("ekler",["3D görselleştirme","Mobilya dahil olsun","Keşif randevusu istiyorum","Malzeme seçiminde destek"])}</div>
+    <p class="small">Fotoğraf, plan ya da ilham görselleriniz varsa gönderimden sonra WhatsApp üzerinden iletebilirsiniz. <a class="link" href="/ilham-galerisi/" target="_blank">İlham panonuzu</a> da paylaşabilirsiniz.</p>
+  </fieldset>
+
+  <fieldset class="wz-step" data-step="6" hidden>
+    <legend>Size nasıl ulaşalım?</legend>
+    <div class="form">
+      <div class="fld"><label class="lbl" for="wzAd">Adınız *</label><input id="wzAd" name="ad" autocomplete="name" required></div>
+      <div class="fld"><label class="lbl" for="wzTel">Telefonunuz *</label><input id="wzTel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required placeholder="05xx xxx xx xx"></div>
+      <div class="fld"><label class="lbl" for="wzMail">E-posta</label><input id="wzMail" name="eposta" type="email" autocomplete="email"></div>
+      <div class="fld"><label class="lbl" for="wzSaat">Size uygun saat</label><select id="wzSaat" name="saat"><option>Fark etmez</option><option>Sabah (09–12)</option><option>Öğleden sonra (12–17)</option><option>Akşam (17–20)</option></select></div>
+      <div class="fld full"><span class="lbl">Nasıl dönelim?</span>{wz_chips("tercih",["WhatsApp","Telefon","E-posta"],"radio")}</div>
+      <label class="toggle full"><input type="checkbox" name="onay" id="wzOnay" required> Bilgilerimin yalnızca bu talep için benimle iletişime geçilmesinde kullanılmasını kabul ediyorum.</label>
+    </div>
+  </fieldset>
+
+  <div class="wz-step wz-sum" data-step="7" hidden>
+    <h2>Talebinizi kontrol edin</h2>
+    <p class="wz-help">Bir şeyi değiştirmek isterseniz yanındaki bağlantıya dokunun.</p>
+    <dl id="wzSum"></dl>
+  </div>
+
+  <div class="wz-step wz-done" data-step="8" hidden>
+    <h2>Talebiniz hazır</h2>
+    <p id="wzDoneTxt"></p>
+    <div class="steps" style="margin-top:30px">
+      <div class="step"><span class="n">1</span><h3>İnceleme</h3><p>Talebinizi ekibimiz inceler, gerekirse kısa bir soru için sizi arar.</p></div>
+      <div class="step"><span class="n">2</span><h3>Keşif</h3><p>Uygun bir gün belirleyip mekânı ya da arsayı yerinde görürüz.</p></div>
+      <div class="step"><span class="n">3</span><h3>Teklif</h3><p>Kalem kalem yazılı teklif ve iş programını size sunarız.</p></div>
+    </div>
+    <p style="margin-top:26px"><button type="button" class="btn ghost" id="wzResend">Tekrar gönder</button> <a class="btn ghost" href="/projeler/">Projeleri inceleyin</a></p>
+  </div>
+
+  <p class="wz-err" id="wzErr" role="alert"></p>
+  <div class="wz-nav"><button type="button" class="btn ghost" id="wzBack">Geri</button><button type="button" class="btn fill" id="wzNext">Devam</button></div>
+</form>
+
+<aside class="wz-side">
+  <h3>Talebiniz</h3>
+  <ul id="wzLive"><li class="small">Seçimleriniz burada görünecek.</li></ul>
+  <div class="wz-note"><b>Ücretsiz ve bağlayıcı değil</b><span>Teklif almak hiçbir yükümlülük doğurmaz.</span></div>
+  <div class="wz-note"><b>Bir iş günü içinde dönüş</b><span>Talebinizi aldıktan sonra sizinle iletişime geçiyoruz.</span></div>
+</aside>
+</div></section>"""
+    page("/teklif-al/", f"Teklif Al | Mimarlık, İç Mimari, İnşaat ve Tadilat {CITY} | {BR}",
+         f"{NM}'dan ücretsiz teklif alın: villa, daire tadilatı, mutfak, banyo, kafe, mağaza, ofis ve otel projeniz için 2 dakikalık formu doldurun, size dönüş yapalım.",
+         main, crumbs=cr, og="c2", ptype="ContactPage")
 
 FAQ_ALL=[
  ("Hangi bölgelerde hizmet veriyorsunuz?",f"Merkezimiz {CITY}'dadır ve {CITY} ile çevresindeki projeleri yerinde yürütüyoruz. Farklı bir şehirdeki projeniz için de bizimle iletişime geçebilirsiniz."),
@@ -1032,6 +1148,7 @@ def build_static():
       <div><span>E-posta</span><a href="mailto:{SITE["email"]}">{SITE["email"]}</a></div>
       {ad_html}
       <div><span>Instagram</span><a href="https://www.instagram.com/{SITE["instagram"]}/" target="_blank" rel="noopener">@{SITE["instagram"]}</a></div>
+      <div><span>Detaylı teklif</span><p style="font-size:16px;color:var(--mute)">Projenizi adım adım anlatmak için <a class="link" href="/teklif-al/">teklif formunu</a> doldurun; 2 dakika sürer.</p></div>
       <div><span>Görüşmeden önce</span><p style="font-size:16px;color:var(--mute)"><a class="link" href="/yapi-maliyeti-hesaplama/">Maliyetinizi hesaplayın</a>, <a class="link" href="/tadilat-planlayici/">tadilat listenizi çıkarın</a> ya da <a class="link" href="/ilham-galerisi/">ilham panonuzu</a> oluşturun.</p></div>
     </div>
     <form class="form" id="contactForm" novalidate>
@@ -1072,5 +1189,5 @@ def build_misc():
     open(os.path.join(OUT,"site.webmanifest"),"w",encoding="utf-8").write(json.dumps({"name":NM,"short_name":BR,"start_url":"/","display":"standalone","background_color":"#191A18","theme_color":"#191A18","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}]},ensure_ascii=False))
 
 if __name__=="__main__":
-    build_home(); build_services(); build_projects(); build_gallery(); build_calc(); build_quiz(); build_planner(); build_blog(); build_static(); build_misc()
+    build_home(); build_services(); build_projects(); build_gallery(); build_calc(); build_quiz(); build_planner(); build_blog(); build_static(); build_wizard(); build_misc()
     print(f"{len(PAGES)} sayfa üretildi:"); [print("  "+p) for p in PAGES]
