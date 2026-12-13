@@ -82,6 +82,9 @@ P = {
 }
 from sectors import NEW_IMAGES, build_sectors, new_articles
 from bolgeler import build_regions
+from rehber_a import articles_a
+from rehber_b import articles_b
+from sozluk import GLOSSARY
 P.update(NEW_IMAGES)
 def U(k, w=1600, h=None):
     u = f"https://images.unsplash.com/photo-{P[k][0]}?auto=format&fit=crop&w={w}&q=72"
@@ -164,7 +167,7 @@ def footer():
       </div>
       <div><h3>Hizmetler</h3><nav aria-label="Hizmetler">{lk(SERVICES_NAV)}<a href="/hakkimizda/">Hakkımızda</a></nav></div>
       <div><h3>Projeler</h3><nav aria-label="Proje türleri">{lk(PROJ_NAV)}</nav></div>
-      <div><h3>Keşfedin</h3><nav aria-label="Araçlar ve rehber">{lk(TOOLS_NAV)}<a href="/rehber/">Rehber</a><a href="/sss/">Sık sorulan sorular</a></nav></div>
+      <div><h3>Keşfedin</h3><nav aria-label="Araçlar ve rehber">{lk(TOOLS_NAV)}<a href="/rehber/">Rehber</a><a href="/rehber/sozluk/">Mimarlık sözlüğü</a><a href="/sss/">Sık sorulan sorular</a></nav></div>
       <div><h3>İletişim</h3>{ph}<a class="l" href="mailto:{SITE["email"]}">{SITE["email"]}</a>{ad}<a class="l" href="https://www.instagram.com/{SITE["instagram"]}/" target="_blank" rel="noopener">Instagram @{SITE["instagram"]}</a></div>
     </div>
     <div class="fareas"><b>Hizmet bölgeleri</b>{"".join(f'<a href="/bolgeler/{r["slug"]}/">{r["name"]}</a>' for r in REGIONS)}<a href="/bolgeler/">Tüm bölgeler</a></div>
@@ -246,7 +249,7 @@ def page(path, title, desc, main, crumbs=None, ld=None, og="e2", home=False, hea
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=6">
+<link rel="stylesheet" href="/assets/site.css?v=7">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph},ensure_ascii=False)}</script>
 <script>window.NAM={cfg};</script>
 {head_extra}
@@ -258,7 +261,7 @@ def page(path, title, desc, main, crumbs=None, ld=None, og="e2", home=False, hea
 </main>
 {footer()}
 {foot_extra}
-<script src="/assets/site.js?v=5" defer></script>
+<script src="/assets/site.js?v=7" defer></script>
 </body>
 </html>'''
     PAGES.append(path)
@@ -490,7 +493,16 @@ ARTICLES = [
     "<p class=\"note\">Yapınızın yaklaşık maliyetini merak ediyorsanız <a href=\"/yapi-maliyeti-hesaplama/\">yapı maliyeti hesaplayıcımızı</a> deneyebilir, proje sürecini konuşmak için <a href=\"/iletisim/\">bize ulaşabilirsiniz</a>.</p>"])],
   related_svc="mimari-tasarim"),
 ]
-ARTICLES += new_articles(IMG)
+ARTICLES += new_articles(IMG) + articles_a(IMG) + articles_b(IMG)
+CATS = ["Mimari proje","Yeni yapı","İç mimari","Tadilat","Ticari mekân"]
+CAT_FIX = {"ev-yaptirmadan-once-sorulacak-sorular":"Yeni yapı","mimari-proje-asamalari":"Mimari proje","tadilat-oncesi-kontrol-listesi":"Tadilat",
+           "banyo-tadilati-rehberi":"Tadilat","ic-mimari-stilleri-rehberi":"İç mimari","kafe-acarken-ic-mimari-rehberi":"Ticari mekân"}
+import re as _re
+for _a in ARTICLES:
+    _a["cat"] = CAT_FIX.get(_a["slug"], _a["cat"])
+    if _a.get("body"):
+        _w = len(_re.sub(r"<[^>]+>", " ", " ".join(" ".join(b) for _, _, b in _a["body"])).split())
+        _a["mins"] = max(3, round(_w / 170))
 SECTORS = build_sectors(CITY, BR)
 ART = {a["slug"]:a for a in ARTICLES}
 
@@ -851,18 +863,67 @@ def build_planner():
          "Ücretsiz tadilat planlayıcı: mutfak, banyo, salon ve diğer odalar için yapılacak işleri seçin, listenizi kaydedin ve keşif-teklif için tek tıkla gönderin.",
          main, crumbs=cr, og="m5")
 
+
+TR_ORDER = "abcçdefgğhıijklmnoöprsştuüvyz"
+def tr_key(t):
+    t = t.replace("I", "ı").replace("İ", "i").lower()
+    return [TR_ORDER.index(c) if c in TR_ORDER else 100 + ord(c) for c in t]
+def slugify(t):
+    m = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
+    return _re.sub(r"[^a-z0-9]+", "-", t.translate(m).lower()).strip("-")
+
+def rb_card(a):
+    q = esc((a["title"] + " " + a["desc"] + " " + a["cat"]).lower())
+    return post_card(a).replace('<a class="post"', f'<a class="post" data-cat="{a["cat"]}" data-q="{q}"', 1)
+
+def rb_hub():
+    counts = {c: sum(1 for a in ARTICLES if a["cat"] == c) for c in CATS}
+    btns = "".join(f'<button data-rc="{c}">{c} <b>{counts[c]}</b></button>' for c in CATS if counts[c])
+    order = sorted(ARTICLES, key=lambda a: (CATS.index(a["cat"]) if a["cat"] in CATS else 9))
+    return f"""<section class="sec tight"><div class="wrap">
+  <div class="rb-bar"><div class="filters" role="group" aria-label="Kategori"><button class="on" data-rc="all">Tümü <b>{len(ARTICLES)}</b></button>{btns}</div>
+  <input type="search" id="rbSearch" placeholder="Rehberde ara: imar, mutfak, yalıtım…" aria-label="Rehberde ara"></div>
+  <a class="rb-dict" href="/rehber/sozluk/"><span><b>Mimarlık ve inşaat sözlüğü</b><small>{len(GLOSSARY)} terim, sade açıklamalarla. TAKS'tan şapa, rölöveden iskâna.</small></span><em>Sözlüğü açın</em></a>
+  <div class="posts" id="rbGrid">{"".join(rb_card(a) for a in order)}</div>
+  <p class="empty" id="rbEmpty" hidden><b>Sonuç bulunamadı</b>Farklı bir kelimeyle aramayı ya da <a class="link" href="/rehber/sozluk/">sözlüğe</a> bakmayı deneyin.</p>
+</div></section>"""
+
+def build_glossary():
+    cr = [("Ana sayfa","/"),("Rehber","/rehber/"),("Sözlük","/rehber/sozluk/")]
+    terms = sorted(GLOSSARY, key=lambda t: tr_key(t[0]))
+    groups = {}
+    for t in terms:
+        L = t[0][0].upper().replace("i", "İ")
+        groups.setdefault(L, []).append(t)
+    letters = "".join(f'<a href="#harf-{slugify(L) or "x"}">{L}</a>' for L in groups)
+    body = ""
+    for L, ts in groups.items():
+        items = "".join(f'<div class="gt" id="{slugify(n)}" data-q="{esc((n+" "+d).lower())}"><dt>{n}</dt><dd>{d}</dd></div>' for n, d in ts)
+        body += f'<section class="gl-grp" id="harf-{slugify(L) or "x"}"><h2>{L}</h2><dl>{items}</dl></section>'
+    main = ph("Mimarlık ve inşaat terimleri sözlüğü", f"Mimarınızla, müteahhidinizle ya da ustanızla konuşurken karşınıza çıkan {len(GLOSSARY)} terimin sade açıklamaları.", cr) + f"""
+<section class="sec tight"><div class="wrap">
+  <div class="gl-bar"><input type="search" id="glSearch" placeholder="Terim ara: emsal, kot, mantolama…" aria-label="Sözlükte ara"><nav class="gl-letters" aria-label="Harfler">{letters}</nav></div>
+  <div id="glList">{body}</div>
+  <p class="empty" id="glEmpty" hidden><b>Terim bulunamadı</b>Aradığınız terimi bize sorabilirsiniz; sözlüğe ekleyelim.</p>
+</div></section>
+{cta_band("Terimlerle değil, projenizle uğraşın", ("/rehber/","Rehbere dönün"))}"""
+    ld = [{"@type":"DefinedTermSet","@id":D+"/rehber/sozluk/#set","name":"Mimarlık ve inşaat terimleri sözlüğü","inLanguage":"tr-TR",
+           "hasDefinedTerm":[{"@type":"DefinedTerm","name":n,"description":_re.sub(r"<[^>]+>","",d),"url":f"{D}/rehber/sozluk/#{slugify(n)}"} for n,d in terms]}]
+    page("/rehber/sozluk/", f"Mimarlık ve İnşaat Terimleri Sözlüğü | TAKS, Emsal, Kot, İskân | {BR}",
+         f"Mimarlık ve inşaat terimleri sözlüğü: TAKS, KAKS (emsal), kot, aks, rölöve, mantolama, iskân, şap ve {len(GLOSSARY)} terimin sade açıklamaları.",
+         main, crumbs=cr, ld=ld, og="c2", ptype="CollectionPage")
+
 def build_blog():
     cr=[("Ana sayfa","/"),("Rehber","/rehber/")]
-    main = ph("Rehber", "Ev yaptırırken, tadilata başlarken ya da evinizin tarzını ararken işinize yarayacak sade ve pratik yazılar.", cr) + f'''
-<section class="sec tight"><div class="wrap"><div class="posts">{"".join(post_card(a) for a in ARTICLES)}</div></div></section>
+    main = ph("Mimarlık rehberi", "İmar durumundan ruhsata, temelden çatıya, mutfak dolabından aydınlatmaya: projenizin her aşamasında işinize yarayacak detaylı ve sade yazılar.", cr) + rb_hub() + f'''
 <section class="sec light"><div class="wrap">
   <div class="sh"><h2>Ücretsiz araçlar</h2><p>Okuduklarınızı kendi projenize uygulamanız için.</p></div>
   <div class="posts">{"".join(f'<a class="post" href="{u}"><h3>{n}</h3><p>{s}.</p><small>Aracı açın</small></a>' for u,n,s in TOOLS_NAV[:3])}</div>
 </div></section>
 {cta_band()}'''
     ld=[{"@type":"Blog","name":f"{NM} Rehber","url":D+"/rehber/","blogPost":[{"@type":"BlogPosting","headline":a["title"],"url":f"{D}/rehber/{a['slug']}/"} for a in ARTICLES]}]
-    page("/rehber/", f"Rehber | Ev Yapımı, Tadilat ve İç Mimari Yazıları | {BR}",
-         "Ev yaptırma, mimari proje süreci, tadilat hazırlığı ve iç mimari stilleri üzerine pratik rehber yazıları ve ücretsiz araçlar.",
+    page("/rehber/", f"Mimarlık Rehberi | İmar, Proje, Ruhsat, İç Mimari ve Tadilat | {BR}",
+         "Mimarlık rehberi: imar durumu, zemin etüdü, proje türleri, ruhsat ve iskân, villa yapımı, yalıtım, mutfak, aydınlatma, tadilat ve ticari mekân tasarımı üzerine detaylı yazılar.",
          main, crumbs=cr, ld=ld, og="c2", ptype="CollectionPage")
 
     for a in ARTICLES:
@@ -878,12 +939,14 @@ def build_blog():
         else:
             toc="".join(f'<a href="#{i}">{t}</a>' for i,t,_ in a["body"])
             content="".join(f'<h2 id="{i}">{t}</h2>'+"".join(blocks) for i,t,blocks in a["body"])
-        others="".join(post_card(o) for o in ARTICLES if o["slug"]!=a["slug"])[:]
+        _same=[o for o in ARTICLES if o["slug"]!=a["slug"] and o["cat"]==a["cat"]]
+        _rest=[o for o in ARTICLES if o["slug"]!=a["slug"] and o["cat"]!=a["cat"]]
+        others="".join(post_card(o) for o in (_same+_rest)[:3])
         svc=next(s for s in SERVICES if s["slug"]==a["related_svc"])
         main=f'''<div class="progress" aria-hidden="true"></div>
 <article>
 {ph(a["title"], a["lead"], cr, img=a["img"]).replace('<p class="lead">', '<p class="lead">',1).replace("</h1>", "</h1>",1)}
-<div class="wrap"><div class="meta"><span>{a["cat"]}</span><span>{a["mins"]} dk okuma</span><span>Güncelleme: 13 Aralık 2026</span></div></div>
+<div class="wrap"><div class="meta"><a class="link" href="/rehber/#{slugify(a["cat"])}">{a["cat"]}</a><span>{a["mins"]} dk okuma</span><span>Güncelleme: 13 Aralık 2026</span></div></div>
 <section class="sec" style="padding-top:50px"><div class="wrap art">
   <nav class="toc" aria-label="İçindekiler"><b>İçindekiler</b>{toc}</nav>
   <div class="prose">{content}</div>
@@ -893,7 +956,7 @@ def build_blog():
   <div class="img" style="aspect-ratio:4/3">{IMG(svc["img"][1],sizes="(max-width:960px) 100vw, 50vw")}</div>
   <div><h2>{svc["name"]}</h2><p>{svc["lead"]}</p><p style="margin-top:26px"><a class="btn fill" href="/hizmetler/{svc["slug"]}/">Hizmeti inceleyin</a></p></div>
 </div></section>
-<section class="sec"><div class="wrap"><div class="sh"><h2>Diğer yazılar</h2><p>Rehberden okumaya devam edin.</p></div><div class="posts">{others}</div></div></section>
+<section class="sec"><div class="wrap"><div class="sh"><h2>Okumaya devam edin</h2><p>Bu konuyla ilgili diğer rehber yazıları. Bilmediğiniz bir terim mi var? <a class="link" href="/rehber/sozluk/">Sözlüğe</a> bakın.</p></div><div class="posts">{others}</div></div></section>
 {cta_band()}'''
         ld=[{"@type":"Article","@id":D+path+"#article","headline":a["title"],"description":a["desc"],"image":[OG(a["img"])],
              "datePublished":"2026-12-13","dateModified":SITE["updated"],"inLanguage":"tr-TR",
@@ -1257,5 +1320,5 @@ def build_misc():
     open(os.path.join(OUT,"site.webmanifest"),"w",encoding="utf-8").write(json.dumps({"name":NM,"short_name":BR,"start_url":"/","display":"standalone","background_color":"#191A18","theme_color":"#191A18","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"},{"src":"/assets/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/assets/logo-512.png","sizes":"512x512","type":"image/png"}]},ensure_ascii=False))
 
 if __name__=="__main__":
-    build_home(); build_services(); build_projects(); build_gallery(); build_calc(); build_quiz(); build_planner(); build_blog(); build_static(); build_wizard(); build_regions_pages(); build_misc()
+    build_home(); build_services(); build_projects(); build_gallery(); build_calc(); build_quiz(); build_planner(); build_blog(); build_glossary(); build_static(); build_wizard(); build_regions_pages(); build_misc()
     print(f"{len(PAGES)} sayfa üretildi:"); [print("  "+p) for p in PAGES]

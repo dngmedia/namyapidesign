@@ -38,7 +38,7 @@ NEW_IMAGES = {
 def build_sectors(CITY, BR):
     return [
  dict(slug="anahtar-teslim-villa", group="Konut", name="Anahtar Teslim Villa", short="Villa ve müstakil ev",
-  img=["e2","e4","e7","e10","c3","s7"], svc="insaat-anahtar-teslim", post="ev-yaptirmadan-once-sorulacak-sorular",
+  img=["e2","e4","e7","e10","c3","s7"], svc="insaat-anahtar-teslim", post="villa-yaptirma-sureci",
   title=f"Anahtar Teslim Villa ve Müstakil Ev Yapımı {CITY} | {BR}",
   desc=f"{CITY} anahtar teslim villa ve müstakil ev: arsa analizi, mimari proje, inşaat, iç mimari ve peyzaj koordinasyonu. Tek sözleşme, tek ekip, yazılı iş programı.",
   h1="Arsadan anahtara, hayalinizdeki ev",
@@ -78,7 +78,7 @@ def build_sectors(CITY, BR):
        ("İş listemi nasıl çıkarabilirim?","<a href=\"/tadilat-planlayici/\">Tadilat planlayıcımızla</a> oda oda yapılacak işleri seçip bize gönderebilirsiniz.")]),
 
  dict(slug="mutfak-tasarimi", group="Konut", name="Mutfak Tasarımı", short="Mutfak tasarımı ve uygulama",
-  img=["m2","m3","k10","m4","m7","m5"], svc="ic-mimari", post="ic-mimari-stilleri-rehberi",
+  img=["m2","m3","k10","m4","m7","m5"], svc="ic-mimari", post="mutfak-dolabi-nasil-secilir",
   title=f"Mutfak Tasarımı ve Mutfak Yenileme {CITY} | Ada, Tezgah, Dolap | {BR}",
   desc=f"{CITY} mutfak tasarımı ve yenileme: yerleşim planı, ada mutfak, dolap ve tezgah seçimi, armatür, aydınlatma ve uygulama. 3D tasarım ile önce görün.",
   h1="Evin kalbi, iyi tasarlanmış bir mutfak",
@@ -126,7 +126,7 @@ def build_sectors(CITY, BR):
        ("Mutfak ekipmanlarını da siz mi temin ediyorsunuz?","Ekipmanları ister siz temin edin ister birlikte seçelim; yerleşimlerini ve tesisat bağlantılarını projede planlıyoruz.")]),
 
  dict(slug="magaza-showroom", group="Ticari", name="Mağaza ve Showroom", short="Mağaza, butik ve showroom",
-  img=["r3","r4","r5","r2","r6","r1"], svc="ic-mimari", post="ic-mimari-stilleri-rehberi",
+  img=["r3","r4","r5","r2","r6","r1"], svc="ic-mimari", post="magaza-tasarimi-musteri-akisi",
   title=f"Mağaza ve Showroom Tasarımı {CITY} | Butik Dekorasyonu | {BR}",
   desc=f"{CITY} mağaza, butik ve showroom tasarımı: müşteri akışı, teşhir ve raf sistemleri, vitrin, aydınlatma, kasa alanı ve anahtar teslim uygulama.",
   h1="Ürünü öne çıkaran, satışı kolaylaştıran mekânlar",
@@ -142,7 +142,7 @@ def build_sectors(CITY, BR):
        ("Teşhir ünitelerini sonradan değiştirebilir miyim?","Modüler sistemlerle raf yükseklikleri ve düzenleri sonradan değiştirilebilecek şekilde tasarlıyoruz.")]),
 
  dict(slug="ofis-tasarimi", group="Ticari", name="Ofis Tasarımı", short="Ofis ve çalışma alanı",
-  img=["o1","o3","o2","o4","o5","h4"], svc="ic-mimari", post="mimari-proje-asamalari",
+  img=["o1","o3","o2","o4","o5","h4"], svc="ic-mimari", post="ofis-tadilati-rehberi",
   title=f"Ofis Tasarımı ve Ofis Dekorasyonu {CITY} | Anahtar Teslim | {BR}",
   desc=f"{CITY} ofis tasarımı ve dekorasyonu: çalışma alanı planlaması, toplantı odaları, akustik, aydınlatma, kablolama altyapısı ve anahtar teslim uygulama.",
   h1="Ekibinizin her gün gelmek isteyeceği ofisler",
@@ -174,7 +174,7 @@ def build_sectors(CITY, BR):
        ("Hangi ölçekteki tesislerle çalışıyorsunuz?","Butik otel, pansiyon ve küçük-orta ölçekli konaklama tesislerinde tasarım ve uygulama hizmeti sunuyoruz.")]),
 
  dict(slug="klinik-salon", group="Ticari", name="Klinik ve Güzellik Salonu", short="Klinik, kuaför ve güzellik salonu",
-  img=["h1","h4","b2","r8","o3","b4"], svc="ic-mimari", post="ic-mimari-stilleri-rehberi",
+  img=["h1","h4","b2","r8","o3","b4"], svc="ic-mimari", post="aydinlatma-tasarimi-rehberi",
   title=f"Klinik, Kuaför ve Güzellik Salonu Tasarımı {CITY} | {BR}",
   desc=f"{CITY} klinik, diş kliniği, kuaför ve güzellik salonu tasarımı: karşılama alanı, hijyenik yüzeyler, tesisat, aydınlatma ve anahtar teslim uygulama.",
   h1="Güven veren, hijyenik ve şık mekânlar",
