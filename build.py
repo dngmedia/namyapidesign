@@ -78,6 +78,8 @@ P = {
  "c6":("1531834685032-c34bf0d84c77","Yapı üzerinde çalışan ekip","santiye"),
  "c7":("1536895058696-a69b1c7ba34f","Devam eden yapı iskeleti","santiye"),
 }
+from sectors import NEW_IMAGES, build_sectors, new_articles
+P.update(NEW_IMAGES)
 def U(k, w=1600, h=None):
     u = f"https://images.unsplash.com/photo-{P[k][0]}?auto=format&fit=crop&w={w}&q=72"
     return u + (f"&h={h}" if h else "")
@@ -101,6 +103,17 @@ SERVICES_NAV = [
  ("/hizmetler/insaat-anahtar-teslim/","İnşaat ve Anahtar Teslim","Kaba inşaattan teslime tek ekip"),
  ("/hizmetler/tadilat-renovasyon/","Tadilat ve Renovasyon","Daire, ofis ve mağaza yenileme"),
 ]
+PROJ_NAV = [
+ ("/projeler/anahtar-teslim-villa/","Anahtar Teslim Villa","Konut"),
+ ("/projeler/daire-tadilati/","Daire Tadilatı","Konut"),
+ ("/projeler/mutfak-tasarimi/","Mutfak Tasarımı","Konut"),
+ ("/projeler/banyo-tasarimi/","Banyo Tasarımı","Konut"),
+ ("/projeler/kafe-restoran/","Kafe ve Restoran","Ticari"),
+ ("/projeler/magaza-showroom/","Mağaza ve Showroom","Ticari"),
+ ("/projeler/ofis-tasarimi/","Ofis Tasarımı","Ticari"),
+ ("/projeler/otel-butik-otel/","Otel ve Butik Otel","Ticari"),
+ ("/projeler/klinik-salon/","Klinik ve Güzellik Salonu","Ticari"),
+]
 TOOLS_NAV = [
  ("/yapi-maliyeti-hesaplama/","Yapı Maliyeti Hesaplama","2026 resmi birim maliyetleriyle"),
  ("/stil-testi/","İç Mimari Stil Testi","5 soruda evinizin tarzı"),
@@ -113,16 +126,19 @@ def header(path):
     svc_on = " on" if path.startswith("/hizmetler/") else ""
     tool_on = " on" if any(path.startswith(t[0]) for t in TOOLS_NAV[:3]) else ""
     dd = lambda items: "".join(f'<a href="{u}">{n}<small>{s}</small></a>' for u,n,s in items)
+    proj_on = " on" if path.startswith("/projeler/") else ""
+    pk = "".join(f'<a href="{u}">{n}</a>' for u,n,g in PROJ_NAV if g=="Konut")
+    pt = "".join(f'<a href="{u}">{n}</a>' for u,n,g in PROJ_NAV if g=="Ticari")
     return f'''<a class="skip" href="#main">İçeriğe geç</a>
 <header class="hdr">
   <div class="wrap">
     <a href="/" class="logo" aria-label="{BR} ana sayfa"><b>NAM ARCH<i>.</i></b><small>Design • Architecture</small></a>
     <nav class="nav" id="nav" aria-label="Ana menü">
       <div class="dd{svc_on}"><button aria-expanded="false" aria-controls="dd1">Hizmetler {CHEV}</button><div class="dd-m" id="dd1"><a href="/hizmetler/">Tüm hizmetler<small>Fikirden teslime ne yapıyoruz</small></a>{dd(SERVICES_NAV)}</div></div>
-      <a href="/ilham-galerisi/"{on("/ilham-galerisi/")}>İlham Galerisi</a>
+      <div class="dd dd-wide{proj_on}"><button aria-expanded="false" aria-controls="dd3">Projeler {CHEV}</button><div class="dd-m" id="dd3"><div><b class="dd-h">Konut</b>{pk}</div><div><b class="dd-h">Ticari mekânlar</b>{pt}</div><a class="dd-all" href="/projeler/">Tüm proje türleri</a></div></div>
+      <a href="/ilham-galerisi/"{on("/ilham-galerisi/")}>İlham</a>
       <div class="dd{tool_on}"><button aria-expanded="false" aria-controls="dd2">Araçlar {CHEV}</button><div class="dd-m" id="dd2">{dd(TOOLS_NAV[:3])}</div></div>
       <a href="/rehber/"{on("/rehber/")}>Rehber</a>
-      <a href="/hakkimizda/"{on("/hakkimizda/")}>Hakkımızda</a>
       <a href="/iletisim/" class="cta">Teklif alın</a>
     </nav>
     <button class="burger" aria-label="Menüyü aç" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
@@ -138,9 +154,10 @@ def footer():
     <div class="fgrid">
       <div>
         <a href="/" class="logo" aria-label="{BR} ana sayfa"><b>NAM ARCH<i>.</i></b><small>Design • Architecture</small></a>
-        <p class="about">{NM}; {CITY} merkezli mimari tasarım, iç mimari, inşaat ve tadilat ofisi. Fikirden anahtar teslime tek ekip.</p>
+        <p class="about">{NM}; {CITY} merkezli mimarlık ve uygulama ofisi. Evlerden kafelere, mağazalardan otellere; fikirden anahtar teslime tek ekip.</p>
       </div>
-      <div><h3>Hizmetler</h3><nav aria-label="Hizmetler">{lk(SERVICES_NAV)}</nav></div>
+      <div><h3>Hizmetler</h3><nav aria-label="Hizmetler">{lk(SERVICES_NAV)}<a href="/hakkimizda/">Hakkımızda</a></nav></div>
+      <div><h3>Projeler</h3><nav aria-label="Proje türleri">{lk(PROJ_NAV)}</nav></div>
       <div><h3>Keşfedin</h3><nav aria-label="Araçlar ve rehber">{lk(TOOLS_NAV)}<a href="/rehber/">Rehber</a><a href="/sss/">Sık sorulan sorular</a></nav></div>
       <div><h3>İletişim</h3>{ph}<a class="l" href="mailto:{SITE["email"]}">{SITE["email"]}</a>{ad}<a class="l" href="https://www.instagram.com/{SITE["instagram"]}/" target="_blank" rel="noopener">Instagram @{SITE["instagram"]}</a></div>
     </div>
@@ -220,7 +237,7 @@ def page(path, title, desc, main, crumbs=None, ld=None, og="e2", home=False, hea
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=2">
+<link rel="stylesheet" href="/assets/site.css?v=3">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph},ensure_ascii=False)}</script>
 <script>window.NAM={cfg};</script>
 {head_extra}
@@ -232,10 +249,15 @@ def page(path, title, desc, main, crumbs=None, ld=None, og="e2", home=False, hea
 </main>
 {footer()}
 {foot_extra}
-<script src="/assets/site.js?v=2" defer></script>
+<script src="/assets/site.js?v=3" defer></script>
 </body>
 </html>'''
     PAGES.append(path)
+    # Göreli bağlantılar: site hem alt klasörde (github.io/repo/) hem domainde çalışsın
+    depth = len([x for x in path.strip("/").split("/") if x])
+    pre = "../"*depth if depth else "./"
+    doc = doc.replace('href="/', 'href="'+pre).replace('src="/', 'src="'+pre)
+    doc = doc.replace('window.NAM={', 'window.NAM={"base":"'+pre+'",',1)
     fp = os.path.join(OUT, path.strip("/"), "index.html") if path != "/" else os.path.join(OUT,"index.html")
     os.makedirs(os.path.dirname(fp), exist_ok=True)
     with open(fp,"w",encoding="utf-8") as f: f.write(doc)
@@ -459,6 +481,8 @@ ARTICLES = [
     "<p class=\"note\">Yapınızın yaklaşık maliyetini merak ediyorsanız <a href=\"/yapi-maliyeti-hesaplama/\">yapı maliyeti hesaplayıcımızı</a> deneyebilir, proje sürecini konuşmak için <a href=\"/iletisim/\">bize ulaşabilirsiniz</a>.</p>"])],
   related_svc="mimari-tasarim"),
 ]
+ARTICLES += new_articles(IMG)
+SECTORS = build_sectors(CITY, BR)
 ART = {a["slug"]:a for a in ARTICLES}
 
 def post_card(a):
@@ -482,13 +506,14 @@ def build_home():
 <section class="hero">
   <div class="hero-txt">
     <h1>Çizgiden yapıya, tek elden.</h1>
-    <p>{CITY}'da mimari tasarım, iç mimari, inşaat ve tadilatı aynı ekip yürütür. İlk eskizden anahtar teslime kadar tek muhatabınız biziz.</p>
-    <div class="hero-act"><a href="/iletisim/" class="btn fill">Projenizi anlatın</a><a href="/ilham-galerisi/" class="btn ghost">İlham galerisini gezin</a></div>
+    <p>{CITY}'da evler, kafeler, mağazalar ve ofisler tasarlıyor, anahtar teslim uyguluyoruz. İlk eskizden açılış gününe kadar tek muhatabınız biziz.</p>
+    <div class="hero-act"><a href="/iletisim/" class="btn fill">Projenizi anlatın</a><a href="/projeler/" class="btn ghost">Projeleri inceleyin</a></div>
   </div>
   <div class="hero-vis">
     {IMG("e2",eager=True,cls="on",sizes="(max-width:960px) 100vw, 50vw")}
+    {IMG("k1",sizes="(max-width:960px) 100vw, 50vw")}
     {IMG("s2",sizes="(max-width:960px) 100vw, 50vw")}
-    {IMG("e7",sizes="(max-width:960px) 100vw, 50vw")}
+    {IMG("r3",sizes="(max-width:960px) 100vw, 50vw")}
     <div class="drawing" id="drawing" aria-hidden="true">
       <svg viewBox="0 0 600 420">
         <line x1="10" y1="340" x2="590" y2="340" pathLength="1"/><line class="thin" x1="40" y1="352" x2="560" y2="352" pathLength="1"/>
@@ -516,6 +541,15 @@ def build_home():
       <div class="step"><span class="n">2</span><h3>Proje</h3><p>Onaylanan konsepti 3D görselleştirme ve detaylı teknik çizimlere dönüştürür, uygulamaya hazır hale getiririz.</p></div>
       <div class="step"><span class="n">3</span><h3>Uygulama</h3><p>İnşaat, mekanik ve elektrik işlerini uzman ekiplerle yürütür, işi anahtar teslim ederiz.</p></div>
     </div>
+  </div>
+</section>
+
+<section class="sec panel">
+  <div class="wrap">
+    <div class="sh"><h2>Evinizden işletmenize</h2><p>Konut ya da ticari, küçük ya da büyük; her mekânı aynı özenle tasarlıyor ve anahtar teslim uyguluyoruz.</p></div>
+    <div class="ptabs" role="tablist" aria-label="Proje grubu"><button role="tab" aria-selected="true" data-pt="Konut">Konut</button><button role="tab" aria-selected="false" data-pt="Ticari">Ticari mekânlar</button></div>
+    <div class="svc-grid three ptab-grid">{"".join(sector_card(x).replace('class="svc sm"','class="svc sm" data-g="'+x["group"]+'"') for x in SECTORS)}</div>
+    <p style="margin-top:28px"><a class="link" href="/projeler/">Tüm proje türleri</a></p>
   </div>
 </section>
 
@@ -567,7 +601,7 @@ def build_home():
 </section>
 {cta_band()}'''
     page("/", f"{BR} | {CITY} Mimarlık, İç Mimari, İnşaat ve Tadilat",
-         f"{NM} ({BR}): {CITY}'da mimari proje, iç mimari, anahtar teslim inşaat ve tadilat. Fikirden teslime tek ekip, 3D önizleme ve yazılı iş programı.",
+         f"{NM} ({BR}): {CITY}'da mimari proje, iç mimari ve anahtar teslim uygulama. Villa, daire, mutfak, banyo, kafe, mağaza, ofis ve otel projeleri.",
          main, home=True, og="e2")
 
 def build_services():
@@ -634,12 +668,12 @@ def build_services():
         page(path, s["title"], s["desc"], main, crumbs=cr, ld=ld, og=s["img"][0])
 
 def build_gallery():
-    cats=[("all","Tümü"),("cephe","Dış cephe"),("salon","Salon"),("mutfak","Mutfak"),("banyo","Banyo"),("santiye","Şantiye")]
-    order=["e2","s2","m2","b1","e7","s5","m3","c2","b6","e1","s1","m4","e6","b4","s7","c4","m5","e4","s8","b3","e9","m1","s3","c3","b5","e3","s6","m7","e10","b7","s4","c6","m6","e5","s9","c1","m8","e8","b2","c7"]
+    cats=[("all","Tümü"),("cephe","Dış cephe"),("salon","Salon"),("mutfak","Mutfak"),("banyo","Banyo"),("ticari","Ticari mekân"),("santiye","Şantiye")]
+    order=["e2","s2","m2","b1","e7","s5","m3","c2","b6","e1","s1","m4","e6","b4","s7","c4","m5","e4","s8","b3","e9","m1","s3","c3","b5","e3","s6","m7","e10","b7","s4","c6","m6","e5","s9","c1","m8","e8","b2","c7","k1","r3","o1","h2","k4","r4","o3","k2","h3","r5","k6","o2","h1","k5","r2","k8","o4","k7"]
     tiles="".join(f'''<figure class="tile" data-id="{k}" data-c="{P[k][2]}" data-cap="{esc(ALT(k))}" data-src="{U(k,1600)}"><button class="open" data-lb="galeri" data-src="{U(k,2200)}" data-cap="{esc(ALT(k))}" aria-label="Büyüt: {esc(ALT(k))}">{IMG(k,sizes="(max-width:700px) 100vw, (max-width:1100px) 50vw, 33vw")}</button><button class="fav" aria-pressed="false" aria-label="Panoma ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z"/></svg></button><figcaption>{ALT(k)}</figcaption></figure>''' for k in order)
     btns="".join(f'<button data-f="{a}"{" class=on" if a=="all" else ""}>{b}</button>' for a,b in cats)
     cr=[("Ana sayfa","/"),("İlham Galerisi","/ilham-galerisi/")]
-    main = ph("İlham galerisi", "Cephe, salon, mutfak, banyo ve şantiyeden yüzlerce fikrin seçkisi. Beğendiğiniz görsellerdeki kalbe dokunun, panonuzu oluşturun ve bize tek tıkla gönderin.", cr) + f'''
+    main = ph("İlham galerisi", "Cephe, salon, mutfak, banyo, kafe, mağaza ve ofislerden fikirlerin seçkisi. Beğendiğiniz görsellerdeki kalbe dokunun, panonuzu oluşturun ve bize tek tıkla gönderin.", cr) + f'''
 <section class="sec tight" id="galleryPage"><div class="wrap">
   <div class="gbar"><div class="filters" role="group" aria-label="Kategori">{btns}</div><button class="board-btn" id="boardBtn">Panom <b id="boardCount">0</b></button></div>
   <div class="board-acts"><button class="btn fill sm" id="boardSend" data-send-label>WhatsApp ile gönder</button><button class="btn ghost sm" id="boardClear">Panoyu temizle</button></div>
@@ -752,10 +786,10 @@ def build_quiz():
         {"l":"Gün ışığı gibi aydınlık ve net","s":"min"},{"l":"Sıcak, yumuşak ve loş","s":"jap"},
         {"l":"Avizenin parıltısı","s":"kla"},{"l":"Spotlar ve derin gölgeler","s":"koy"}]}],
      "r":{
-      "min":{"n":"Modern minimal","d":"Sade yüzeyler, bol ışık ve az ama doğru eşya. Sizin için ev, zihni dinlendiren ferah bir alan.","k":["Düz kapaklı, gizli tutamaklı dolaplar","Beyaz ve açık gri ana renkler","Geniş cam yüzeyler ve sade perde","Mekânı ısıtmak için bir ahşap ya da dokulu kumaş"],"img":I(["s3","m2","b2"]),"g":"/ilham-galerisi/#salon"},
-      "jap":{"n":"Sıcak doğal (Japandi)","d":"Doğal malzemeler, toprak tonları ve huzur. Eviniz sizin için bir sığınak.","k":["Açık meşe ve ceviz yüzeyler","Keten, hasır ve taş dokular","Sıcak renk sıcaklığında aydınlatma","Bol bitki ve el yapımı objeler"],"img":I(["s1","s8","m1"]),"g":"/ilham-galerisi/#salon"},
-      "kla":{"n":"Klasik modern","d":"Zarif oranlar, kaliteli malzemeler ve zamansız bir şıklık.","k":["Mermer tezgah ve şömine detayları","Pirinç ve altın tonlu aksesuarlar","Çıtalı duvarlar ve simetrik düzen","Avize ve aplik ile katmanlı ışık"],"img":I(["s5","s4","b5"]),"g":"/ilham-galerisi/#salon"},
-      "koy":{"n":"Koyu ve dramatik","d":"Derin renkler, güçlü kontrastlar ve karakter. Eviniz akılda kalmalı.","k":["Antrasit ve siyah dolap yüzeyleri","Metal ve cam detaylar","Noktasal ve gizli LED aydınlatma","Kontrast için açık bir zemin ya da tavan"],"img":I(["m4","b3","s6"]),"g":"/ilham-galerisi/#mutfak"}}}
+      "min":{"n":"Modern minimal","d":"Sade yüzeyler, bol ışık ve az ama doğru eşya. Sizin için ev, zihni dinlendiren ferah bir alan.","k":["Düz kapaklı, gizli tutamaklı dolaplar","Beyaz ve açık gri ana renkler","Geniş cam yüzeyler ve sade perde","Mekânı ısıtmak için bir ahşap ya da dokulu kumaş"],"img":I(["s3","m2","b2"]),"g":"ilham-galerisi/#salon"},
+      "jap":{"n":"Sıcak doğal (Japandi)","d":"Doğal malzemeler, toprak tonları ve huzur. Eviniz sizin için bir sığınak.","k":["Açık meşe ve ceviz yüzeyler","Keten, hasır ve taş dokular","Sıcak renk sıcaklığında aydınlatma","Bol bitki ve el yapımı objeler"],"img":I(["s1","s8","m1"]),"g":"ilham-galerisi/#salon"},
+      "kla":{"n":"Klasik modern","d":"Zarif oranlar, kaliteli malzemeler ve zamansız bir şıklık.","k":["Mermer tezgah ve şömine detayları","Pirinç ve altın tonlu aksesuarlar","Çıtalı duvarlar ve simetrik düzen","Avize ve aplik ile katmanlı ışık"],"img":I(["s5","s4","b5"]),"g":"ilham-galerisi/#salon"},
+      "koy":{"n":"Koyu ve dramatik","d":"Derin renkler, güçlü kontrastlar ve karakter. Eviniz akılda kalmalı.","k":["Antrasit ve siyah dolap yüzeyleri","Metal ve cam detaylar","Noktasal ve gizli LED aydınlatma","Kontrast için açık bir zemin ya da tavan"],"img":I(["m4","b3","s6"]),"g":"ilham-galerisi/#mutfak"}}}
     cr=[("Ana sayfa","/"),("Stil Testi","/stil-testi/")]
     main = ph("Eviniz hangi tarzı yansıtıyor?", "5 kısa soruyu cevaplayın, iç mimari tarzınızı ve size uygun renk, malzeme ve aydınlatma önerilerini görün.", cr) + f'''
 <section class="sec tight"><div class="wrap">
@@ -857,6 +891,88 @@ def build_blog():
              "author":{"@type":"Organization","name":NM,"url":D+"/"},"publisher":{"@id":D+"/#org"},"mainEntityOfPage":D+path}]
         page(path, f'{a["title"]} | {BR}', a["desc"], main, crumbs=cr, ld=ld, og=a["img"], ptype="Article")
 
+
+def sector_card(x, sizes="(max-width:960px) 100vw, 33vw"):
+    return f'<a class="svc sm" href="/projeler/{x["slug"]}/">{IMG(x["img"][0],sizes=sizes,alt=x["name"]+" — "+ALT(x["img"][0]))}<div><small>{x["group"]}</small><h3>{x["name"]}</h3><span>Projeyi inceleyin</span></div></a>'
+
+def build_projects():
+    cr=[("Ana sayfa","/"),("Projeler","/projeler/")]
+    kon="".join(sector_card(x) for x in SECTORS if x["group"]=="Konut")
+    tic="".join(sector_card(x) for x in SECTORS if x["group"]=="Ticari")
+    main = ph("Evlerden işletmelere, her ölçekte proje", f"Villa, daire, mutfak ve banyodan kafe, mağaza, ofis, otel ve kliniklere kadar {CITY}'da tasarlıyor, anahtar teslim uyguluyoruz.", cr, img="k1") + f"""
+<section class="sec"><div class="wrap">
+  <div class="sh"><h2>Konut projeleri</h2><p>Yaşadığınız evi sıfırdan inşa ediyor ya da baştan yeniliyoruz.</p></div>
+  <div class="svc-grid four">{kon}</div>
+</div></section>
+<section class="sec panel"><div class="wrap">
+  <div class="sh"><h2>Ticari mekânlar</h2><p>İşletmenizin kimliğini yansıtan, çalışanı ve müşteriyi düşünen mekânlar.</p></div>
+  <div class="svc-grid three">{tic}</div>
+</div></section>
+<section class="sec light"><div class="wrap">
+  <div class="sh"><h2>Anahtar teslim ne demek?</h2><p>Proje türü ne olursa olsun, bütün süreci tek sözleşme ve tek ekiple yürütüyoruz.</p></div>
+  <div class="steps four">
+    <div class="step"><span class="n">1</span><h3>Tek muhatap</h3><p>Tasarımdan uygulamaya tüm ekipleri biz yönetiyoruz.</p></div>
+    <div class="step"><span class="n">2</span><h3>Tek bütçe</h3><p>Kalem kalem yazılı teklifle neye ödeme yaptığınızı bilirsiniz.</p></div>
+    <div class="step"><span class="n">3</span><h3>Tek takvim</h3><p>Yazılı iş programıyla teslim tarihiniz baştan bellidir.</p></div>
+    <div class="step"><span class="n">4</span><h3>Hazır teslim</h3><p>Mekânı temizlenmiş ve kullanıma hazır teslim ediyoruz.</p></div>
+  </div>
+</div></section>
+{cta_band("Projenizin türü listede yok mu?")}"""
+    ld=[{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":f"{D}/projeler/{x['slug']}/","name":x["name"]} for i,x in enumerate(SECTORS)]}]
+    page("/projeler/", f"Projeler | Villa, Daire, Mutfak, Banyo, Kafe, Mağaza, Ofis {CITY} | {BR}",
+         f"{NM} proje türleri: {CITY}'da anahtar teslim villa, daire tadilatı, mutfak ve banyo tasarımı, kafe-restoran, mağaza, ofis, otel ve klinik projeleri.",
+         main, crumbs=cr, ld=ld, og="k1", ptype="CollectionPage")
+
+    for x in SECTORS:
+        path=f"/projeler/{x['slug']}/"
+        cr=[("Ana sayfa","/"),("Projeler","/projeler/"),(x["name"],path)]
+        scope="".join(f'<div><h3>{a}</h3><p>{b}</p></div>' for a,b in x["scope"])
+        focus="".join(f'<div><b>{a}</b><span>{b}</span></div>' for a,b in x["focus"])
+        gal="".join(f'<button data-lb="{x["slug"]}" data-src="{U(k,2200)}" data-cap="{esc(ALT(k))}" aria-label="Büyüt: {esc(ALT(k))}">{IMG(k,sizes="(max-width:960px) 50vw, 30vw")}</button>' for k in x["img"])
+        steps="".join(f'<div class="step"><span class="n">{i+1}</span><h3>{a}</h3><p>{b}</p></div>' for i,(a,b) in enumerate(x["steps"]))
+        same=[y for y in SECTORS if y["group"]==x["group"] and y["slug"]!=x["slug"]][:3]
+        side="".join(f'<a href="/projeler/{y["slug"]}/"{" aria-current=page" if y["slug"]==x["slug"] else ""}>{y["name"]}</a>' for y in SECTORS)
+        svc=next(v for v in SERVICES if v["slug"]==x["svc"]); art=ART[x["post"]]
+        main = ph(x["h1"], x["lead"], cr, img=x["img"][0]) + f"""
+<section class="sec"><div class="wrap svc-body">
+  <div>
+    <div class="prose">{"".join("<p>"+p+"</p>" for p in x["intro"])}</div>
+    <div class="gal wide">{gal}</div>
+    <h2 class="h2s">Neleri kapsar</h2>
+    <div class="feat">{scope}</div>
+  </div>
+  <aside class="aside">
+    <h3>{x["name"]} projeniz için teklif alın</h3>
+    <p>Kısaca anlatın, keşif için size bir iş günü içinde dönüş yapalım.</p>
+    <a class="btn fill" href="/iletisim/">Teklif alın</a>
+    <a class="btn ghost" href="/tadilat-planlayici/">İş listenizi çıkarın</a>
+    <nav aria-label="Diğer proje türleri">{side}</nav>
+  </aside>
+</div></section>
+<section class="sec panel"><div class="wrap split">
+  <div><h2>Tasarımda öncelik verdiklerimiz</h2><p>{x["short"]} projelerinde sonucu belirleyen, deneyimle öğrenilmiş detaylar.</p></div>
+  <div class="facts">{focus}</div>
+</div></section>
+<section class="sec light"><div class="wrap">
+  <div class="sh"><h2>Süreç nasıl ilerler</h2><p>Her aşamayı önceden bilir, kararları zamanında verirsiniz.</p></div>
+  <div class="steps four">{steps}</div>
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="sh"><h2>Sık sorulanlar</h2><p>Başka bir sorunuz varsa <a class="link" href="/sss/">tüm soruları</a> inceleyebilir ya da bize yazabilirsiniz.</p></div>
+  {faq_html(x["faq"])}
+</div></section>
+<section class="sec panel"><div class="wrap">
+  <div class="sh"><h2>Bunlar da ilginizi çekebilir</h2><p>Benzer proje türleri ve ilgili rehber yazımız.</p></div>
+  <div class="svc-grid three">{"".join(sector_card(y) for y in same)}</div>
+  <div class="posts" style="margin-top:clamp(30px,4vw,50px)">{post_card(art)}<a class="post" href="/hizmetler/{svc["slug"]}/"><div class="im">{IMG(svc["img"][1],sizes="(max-width:960px) 100vw, 33vw")}</div><small>Hizmet</small><h3>{svc["name"]}</h3><p>{svc["lead"]}</p></a></div>
+</div></section>
+{cta_band(f"{x['name']} projenizi konuşalım")}"""
+        ld=[{"@type":"Service","@id":D+path+"#service","name":f"{x['name']} tasarım ve uygulama","serviceType":x["name"],"description":x["desc"],
+             "provider":{"@id":D+"/#org"},"areaServed":{"@type":"City","name":CITY},"url":D+path,"image":U(x["img"][0],1200),
+             "hasOfferCatalog":{"@type":"OfferCatalog","name":x["name"],"itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":a,"description":b}} for a,b in x["scope"]]}},
+            faq_ld(x["faq"])]
+        page(path, x["title"], x["desc"], main, crumbs=cr, ld=ld, og=x["img"][0])
+
 FAQ_ALL=[
  ("Hangi bölgelerde hizmet veriyorsunuz?",f"Merkezimiz {CITY}'dadır ve {CITY} ile çevresindeki projeleri yerinde yürütüyoruz. Farklı bir şehirdeki projeniz için de bizimle iletişime geçebilirsiniz."),
  ("İlk görüşme ücretli mi?","Hayır. İlk görüşmede projenizi, beklentilerinizi ve bütçenizi dinliyor, size nasıl bir yol izlenebileceğini anlatıyoruz."),
@@ -885,7 +1001,7 @@ def build_static():
     <h2>Çizgiden yapıya, tek elden</h2>
     <p>Bir yapının en çok zarar gördüğü an, çizimlerin bir ekipten diğerine el değiştirdiği andır. Biz bu anı ortadan kaldırmak için kurulduk: Projeyi çizen mimarlar, şantiyede de sorumluluk alır.</p>
     <p>Logomuzdaki iki kelime bu yüzden yan yana durur: Design ve Architecture. Tasarımı yaparken uygulamayı, uygulamayı yaparken tasarımı düşünürüz.</p>
-    <p>Mimari tasarım, iç mimari, anahtar teslim inşaat ve tadilat projelerinde müşterilerimize tek bir muhatap, tek bir takvim ve kalem kalem şeffaf bir bütçe sunuyoruz.</p>
+    <p>Villa ve dairelerden kafe, mağaza, ofis ve otellere kadar mimari tasarım, iç mimari, anahtar teslim inşaat ve tadilat projelerinde müşterilerimize tek bir muhatap, tek bir takvim ve kalem kalem şeffaf bir bütçe sunuyoruz.</p>
   </div>
 </div></section>
 <section class="sec light"><div class="wrap">
@@ -943,6 +1059,7 @@ def build_misc():
     shutil.move(os.path.join(OUT,"404","index.html"), os.path.join(OUT,"404.html")); os.rmdir(os.path.join(OUT,"404"))
     with open(os.path.join(OUT,"404.html"),encoding="utf-8") as f: t=f.read()
     t=t.replace('<meta name="robots" content="index, follow, max-image-preview:large">','<meta name="robots" content="noindex">')
+    t=t.replace('href="../','href="/').replace('src="../','src="/').replace('"base":"../"','"base":"/"')
     with open(os.path.join(OUT,"404.html"),"w",encoding="utf-8") as f: f.write(t)
     # sitemap
     pri = lambda p: "1.0" if p=="/" else ("0.9" if p.startswith("/hizmetler/") else "0.8")
@@ -955,5 +1072,5 @@ def build_misc():
     open(os.path.join(OUT,"site.webmanifest"),"w",encoding="utf-8").write(json.dumps({"name":NM,"short_name":BR,"start_url":"/","display":"standalone","background_color":"#191A18","theme_color":"#191A18","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}]},ensure_ascii=False))
 
 if __name__=="__main__":
-    build_home(); build_services(); build_gallery(); build_calc(); build_quiz(); build_planner(); build_blog(); build_static(); build_misc()
+    build_home(); build_services(); build_projects(); build_gallery(); build_calc(); build_quiz(); build_planner(); build_blog(); build_static(); build_misc()
     print(f"{len(PAGES)} sayfa üretildi:"); [print("  "+p) for p in PAGES]

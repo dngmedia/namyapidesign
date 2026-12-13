@@ -201,7 +201,7 @@ if(qz&&Q){
     qNum.textContent='Sonucunuz'; qBack.hidden=true; qBar.style.width='100%'; store.set('nam-stil',best);
     qBody.innerHTML='<div class="res"><div class="res-im">'+r.img.map(function(m){return '<img src="'+m.s+'" alt="'+m.a+'" loading="lazy">'}).join('')+'</div>'+
       '<div><p class="kicker">Sizin tarzınız</p><h2>'+r.n+'</h2><p>'+r.d+'</p><ul>'+r.k.map(function(k){return '<li>'+k+'</li>'}).join('')+'</ul>'+
-      '<div class="acts"><button class="btn fill" id="qSend">'+(C.wa?'Bu tarzla teklif alın':'Bu tarzla e-posta gönderin')+'</button><a class="btn ghost" href="'+r.g+'">Benzer görselleri görün</a><button class="btn ghost" id="qAgain">Testi tekrarla</button></div></div></div>';
+      '<div class="acts"><button class="btn fill" id="qSend">'+(C.wa?'Bu tarzla teklif alın':'Bu tarzla e-posta gönderin')+'</button><a class="btn ghost" href="'+(C.base||'/')+r.g+'">Benzer görselleri görün</a><button class="btn ghost" id="qAgain">Testi tekrarla</button></div></div></div>';
     $('#qSend').onclick=function(){send('Merhaba, sitenizdeki stil testinde sonucum "'+r.n+'" çıktı. Bu tarzda bir iç mimari projesi için görüşmek istiyorum.','Stil testi sonucum')};
     $('#qAgain').onclick=function(){step=0;score={};hist=[];render()};
   }
@@ -277,5 +277,14 @@ if(pl){
   };
   $('#planReset').onclick=function(){ $$('input[type=checkbox]',pl).forEach(function(i){i.checked=false}); $$('input[data-m]',pl).forEach(function(i){i.value=''}); draw(); };
   draw();
+}
+
+/* ---- Ana sayfa proje sekmeleri ---- */
+var pts=$$('.ptabs button');
+if(pts.length){
+  var pg=$$('.ptab-grid .svc');
+  function showG(g){ pts.forEach(function(b){b.setAttribute('aria-selected',b.dataset.pt===g)}); pg.forEach(function(c){c.classList.toggle('hide',c.dataset.g!==g)}); }
+  pts.forEach(function(b){b.onclick=function(){showG(b.dataset.pt)}});
+  showG('Konut');
 }
 })();
