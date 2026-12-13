@@ -81,6 +81,7 @@ P = {
  "c7":("1536895058696-a69b1c7ba34f","Devam eden yapı iskeleti","santiye"),
 }
 from sectors import NEW_IMAGES, build_sectors, new_articles
+from bolgeler import build_regions
 P.update(NEW_IMAGES)
 def U(k, w=1600, h=None):
     u = f"https://images.unsplash.com/photo-{P[k][0]}?auto=format&fit=crop&w={w}&q=72"
@@ -163,6 +164,7 @@ def footer():
       <div><h3>Keşfedin</h3><nav aria-label="Araçlar ve rehber">{lk(TOOLS_NAV)}<a href="/rehber/">Rehber</a><a href="/sss/">Sık sorulan sorular</a></nav></div>
       <div><h3>İletişim</h3>{ph}<a class="l" href="mailto:{SITE["email"]}">{SITE["email"]}</a>{ad}<a class="l" href="https://www.instagram.com/{SITE["instagram"]}/" target="_blank" rel="noopener">Instagram @{SITE["instagram"]}</a></div>
     </div>
+    <div class="fareas"><b>Hizmet bölgeleri</b>{"".join(f'<a href="/bolgeler/{r["slug"]}/">{r["name"]}</a>' for r in REGIONS)}<a href="/bolgeler/">Tüm bölgeler</a></div>
     <div class="fbot"><p>© <span id="yr">2026</span> {NM}. Tüm hakları saklıdır.</p><p><a href="/hakkimizda/">Hakkımızda</a> &nbsp; <a href="/iletisim/">İletişim</a></p></div>
   </div>
 </footer>
@@ -239,7 +241,7 @@ def page(path, title, desc, main, crumbs=None, ld=None, og="e2", home=False, hea
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=4">
+<link rel="stylesheet" href="/assets/site.css?v=5">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph},ensure_ascii=False)}</script>
 <script>window.NAM={cfg};</script>
 {head_extra}
@@ -251,7 +253,7 @@ def page(path, title, desc, main, crumbs=None, ld=None, og="e2", home=False, hea
 </main>
 {footer()}
 {foot_extra}
-<script src="/assets/site.js?v=4" defer></script>
+<script src="/assets/site.js?v=5" defer></script>
 </body>
 </html>'''
     PAGES.append(path)
@@ -1089,6 +1091,67 @@ def build_wizard():
          f"{NM}'dan ücretsiz teklif alın: villa, daire tadilatı, mutfak, banyo, kafe, mağaza, ofis ve otel projeniz için 2 dakikalık formu doldurun, size dönüş yapalım.",
          main, crumbs=cr, og="c2", ptype="ContactPage")
 
+
+REGIONS = build_regions(BR)
+
+def de(n):
+    v=[c for c in n.lower() if c in "aıoueiöü"][-1]
+    t="t" if n[-1].lower() in "fsthçşkp" else "d"
+    return t+("a" if v in "aıou" else "e")
+
+def build_regions_pages():
+    cr=[("Ana sayfa","/"),("Hizmet Bölgeleri","/bolgeler/")]
+    cards="".join(f'<a class="svc sm" href="/bolgeler/{r["slug"]}/">{IMG(r["img"],sizes="(max-width:960px) 100vw, 33vw",alt=r["name"]+" — "+ALT(r["img"]))}<div><small>{CITY}</small><h3>{r["name"]}</h3><span>Bölge sayfasını açın</span></div></a>' for r in REGIONS)
+    main = ph(f"{CITY} genelinde hizmet bölgelerimiz", f"Merkezden sahile, sanayiden yeni yerleşim alanlarına kadar {CITY}'nın farklı ilçelerinde konut ve ticari projeleri yerinde yürütüyoruz.", cr, img="e9") + f"""
+<section class="sec"><div class="wrap">
+  <div class="sh"><h2>İlçeler</h2><p>Her ilçenin yapı stoku ve ihtiyaçları farklı. Bölgenize özel sayfada sık yapılan işleri ve dikkat ettiğimiz noktaları bulabilirsiniz.</p></div>
+  <div class="svc-grid three">{cards}</div>
+  <p class="small" style="margin-top:28px">İlçeniz listede yok mu? {CITY} ve çevresindeki diğer ilçeler için de <a class="link" href="/teklif-al/">teklif formundan</a> bize ulaşabilirsiniz.</p>
+</div></section>
+{cta_band()}"""
+    ld=[{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":f"{D}/bolgeler/{r['slug']}/","name":r["name"]} for i,r in enumerate(REGIONS)]}]
+    page("/bolgeler/", f"Hizmet Bölgeleri | {CITY} İlçelerinde Mimarlık, İç Mimari ve Tadilat | {BR}",
+         f"{NM} hizmet bölgeleri: Nilüfer, Osmangazi, Yıldırım, Mudanya, Gemlik ve İnegöl başta olmak üzere {CITY} genelinde mimarlık, iç mimari, inşaat ve tadilat.",
+         main, crumbs=cr, ld=ld, og="e9", ptype="CollectionPage")
+
+    SEC={x["slug"]:x for x in SECTORS}
+    for r in REGIONS:
+        path=f"/bolgeler/{r['slug']}/"
+        cr=[("Ana sayfa","/"),("Hizmet Bölgeleri","/bolgeler/"),(r["name"],path)]
+        secs=[SEC[k] for k in r["sectors"] if k in SEC]
+        notes="".join(f'<div><b>{a}</b><span>{b}</span></div>' for a,b in r["notes"])
+        others="".join(f'<a href="/bolgeler/{o["slug"]}/">{o["name"]}</a>' for o in REGIONS if o["slug"]!=r["slug"])
+        quick="".join(f'<a href="/projeler/{x["slug"]}/">{x["name"]}</a>' for x in secs[:5])
+        main = ph(r["h1"], r["lead"], cr, img=r["img"]) + f"""
+<section class="sec"><div class="wrap svc-body">
+  <div class="prose">{"".join("<p>"+p+"</p>" for p in r["intro"])}</div>
+  <aside class="aside">
+    <h3>{r["name"]} projeniz için teklif alın</h3>
+    <p>Kısaca anlatın, keşif için size bir iş günü içinde dönüş yapalım.</p>
+    <a class="btn fill" href="/teklif-al/?ilce={r["name"]}">Teklif alın</a>
+    <nav aria-label="{r["name"]} için sık talep edilenler">{quick}</nav>
+  </aside>
+</div></section>
+<section class="sec panel"><div class="wrap">
+  <div class="sh"><h2>{r["name"]}'{de(r["name"])} sık yaptığımız işler</h2><p>Bölgedeki taleplere göre en çok konuştuğumuz proje türleri.</p></div>
+  <div class="svc-grid three">{"".join(sector_card(x) for x in secs)}</div>
+</div></section>
+<section class="sec light"><div class="wrap split">
+  <div><h2>{r["name"]} projelerinde dikkat ettiklerimiz</h2><p class="mute">Bölgenin yapı stoku ve kullanım alışkanlıkları, tasarım ve uygulama kararlarımızı doğrudan etkiler.</p></div>
+  <div class="facts lt">{notes}</div>
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="sh"><h2>Sık sorulanlar</h2><p>Başka bir sorunuz varsa <a class="link" href="/sss/">tüm soruları</a> inceleyebilirsiniz.</p></div>
+  {faq_html(r["faq"])}
+  <nav class="rlinks" aria-label="Diğer bölgeler"><b>Diğer bölgeler</b>{others}</nav>
+</div></section>
+{cta_band(r['name']+"'"+de(r['name'])+"ki projenizi konuşalım")}"""
+        ld=[{"@type":"Service","@id":D+path+"#service","name":f"{r['name']} mimarlık, iç mimari ve tadilat","serviceType":"Mimarlık, iç mimari, inşaat ve tadilat",
+             "description":r["desc"],"provider":{"@id":D+"/#org"},"url":D+path,"image":U(r["img"],1200),
+             "areaServed":{"@type":"AdministrativeArea","name":f"{r['name']}, {CITY}","containedInPlace":{"@type":"City","name":CITY}}},
+            faq_ld(r["faq"])]
+        page(path, r["title"], r["desc"], main, crumbs=cr, ld=ld, og=r["img"])
+
 FAQ_ALL=[
  ("Hangi bölgelerde hizmet veriyorsunuz?",f"Merkezimiz {CITY}'dadır ve {CITY} ile çevresindeki projeleri yerinde yürütüyoruz. Farklı bir şehirdeki projeniz için de bizimle iletişime geçebilirsiniz."),
  ("İlk görüşme ücretli mi?","Hayır. İlk görüşmede projenizi, beklentilerinizi ve bütçenizi dinliyor, size nasıl bir yol izlenebileceğini anlatıyoruz."),
@@ -1189,5 +1252,5 @@ def build_misc():
     open(os.path.join(OUT,"site.webmanifest"),"w",encoding="utf-8").write(json.dumps({"name":NM,"short_name":BR,"start_url":"/","display":"standalone","background_color":"#191A18","theme_color":"#191A18","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}]},ensure_ascii=False))
 
 if __name__=="__main__":
-    build_home(); build_services(); build_projects(); build_gallery(); build_calc(); build_quiz(); build_planner(); build_blog(); build_static(); build_wizard(); build_misc()
+    build_home(); build_services(); build_projects(); build_gallery(); build_calc(); build_quiz(); build_planner(); build_blog(); build_static(); build_wizard(); build_regions_pages(); build_misc()
     print(f"{len(PAGES)} sayfa üretildi:"); [print("  "+p) for p in PAGES]

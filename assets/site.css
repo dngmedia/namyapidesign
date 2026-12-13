@@ -481,3 +481,15 @@ footer{border-top:1px solid var(--line);padding:clamp(56px,7vw,90px) 0 calc(36px
 .wz-note span{color:var(--mute);font-size:14.5px}
 @media (max-width:960px){.wz-wrap{grid-template-columns:1fr}.wz-side{position:static}.wz-side ul,.wz-side h3{display:none}.wz-side{flex-direction:row;flex-wrap:wrap;padding:18px;gap:14px}.wz-note{border:0;padding:0;flex:1 1 200px}}
 @media (max-width:600px){.wz-opts,.wz-opts.two{grid-template-columns:1fr}.wz-sum dl{grid-template-columns:1fr auto}.wz-sum dt{grid-column:1/-1;border-bottom:0;padding-bottom:0}.wz{min-height:0}}
+
+/* ---------- v5: hizmet bölgeleri ---------- */
+.fareas{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-top:44px;padding-top:22px;border-top:1px solid var(--line);font-size:14.5px}
+.fareas b{font-weight:500;color:var(--mute);margin-right:6px}
+.fareas a{color:#CFC7BA}
+.fareas a:hover{color:var(--stone)}
+.facts.lt{background:rgba(35,36,31,.15);border-color:rgba(35,36,31,.15)}
+.facts.lt div{background:var(--trav)}
+.facts.lt span{color:var(--trav-mute)}
+.rlinks{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:40px;font-size:15px}
+.rlinks b{font-weight:500;color:var(--mute);width:100%}
+.rlinks a{color:var(--brass2);border-bottom:1px solid rgba(207,174,124,.4)}

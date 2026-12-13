@@ -375,6 +375,8 @@ if(wz){
   var start=load()||1;
   var q=(location.search.match(/[?&]tur=([^&]+)/)||[])[1];
   if(q){ var r=$('[name="tur"][data-slug="'+decodeURIComponent(q)+'"]',wz); if(r){ r.checked=true; start=Math.max(start,2); } }
+  var qi=(location.search.match(/[?&]ilce=([^&]+)/)||[])[1];
+  if(qi){ var sel=$('#wzIlce'); qi=decodeURIComponent(qi); if([].some.call(sel.options,function(o){return o.value===qi})) sel.value=qi; }
   if($('[name="butce"]:checked',wz)) $('#wzBudget').hidden=$('[name="butce"]:checked',wz).value!=='Belirli bir bütçem var';
   if(start>7) start=7;
   go(start,false);
