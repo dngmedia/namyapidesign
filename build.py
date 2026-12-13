@@ -249,7 +249,7 @@ def page(path, title, desc, main, crumbs=None, ld=None, og="e2", home=False, hea
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=7">
+<link rel="stylesheet" href="/assets/site.css?v=8">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph},ensure_ascii=False)}</script>
 <script>window.NAM={cfg};</script>
 {head_extra}
@@ -869,8 +869,10 @@ def tr_key(t):
     t = t.replace("I", "ı").replace("İ", "i").lower()
     return [TR_ORDER.index(c) if c in TR_ORDER else 100 + ord(c) for c in t]
 def slugify(t):
+    import unicodedata
     m = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
-    return _re.sub(r"[^a-z0-9]+", "-", t.translate(m).lower()).strip("-")
+    t = "".join(c for c in unicodedata.normalize("NFD", t.translate(m)) if not unicodedata.combining(c))
+    return _re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
 
 def rb_card(a):
     q = esc((a["title"] + " " + a["desc"] + " " + a["cat"]).lower())

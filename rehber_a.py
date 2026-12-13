@@ -114,9 +114,9 @@ dict(slug="mimari-cizim-nasil-okunur", img="e8", cat="Mimari proje", mins=8,
  ("plan","Kat planı",[
   '''<p>Plan, binanın yaklaşık pencere hizasından yatay olarak kesilip yukarıdan bakıldığında görülen halidir. Kesilen duvarlar kalın, kesilmeyen ve aşağıda kalan öğeler ince çizgilerle gösterilir.</p>
 <figure><svg viewBox="0 0 400 260" role="img" aria-label="Örnek basit kat planı: duvarlar, kapı yayı, pencere, ölçü çizgisi, kesit hattı ve kuzey oku" font-family="sans-serif" font-size="11" fill="none" stroke="#E2D9CB">
-<rect x="40" y="40" width="260" height="170" stroke-width="6"/><line x1="170" y1="40" x2="170" y2="130" stroke-width="4"/>
-<rect x="85" y="34" width="50" height="12" fill="#191A18" stroke-width="1.5"/><line x1="85" y1="40" x2="135" y2="40" stroke-width="1"/>
-<rect x="40" y="150" width="12" height="40" fill="#191A18" stroke="none"/><path d="M46 150 L86 150 M46 150 A40 40 0 0 1 86 190" stroke-width="1.2"/>
+<path d="M85 40 H40 V150 M40 190 V210 H300 V40 H135" stroke-width="6"/><line x1="170" y1="40" x2="170" y2="130" stroke-width="4"/>
+<path d="M85 37 H135 M85 43 H135 M85 34 V46 M135 34 V46" stroke-width="1.5"/>
+<path d="M40 150 H80 M80 150 A40 40 0 0 1 40 190" stroke-width="1.2"/>
 <line x1="40" y1="232" x2="300" y2="232" stroke-width="1"/><line x1="40" y1="226" x2="40" y2="238"/><line x1="300" y1="226" x2="300" y2="238"/>
 <text x="150" y="250" fill="#E2D9CB" stroke="none">650</text>
 <path d="M20 120 H330" stroke-dasharray="8 4 2 4" stroke="#CFAE7C"/><text x="8" y="116" fill="#CFAE7C" stroke="none">A</text><text x="334" y="116" fill="#CFAE7C" stroke="none">A</text>

@@ -530,3 +530,4 @@ footer .logo .mk{width:52px;height:52px}
 .prose figure svg{width:100%;height:auto;background:var(--panel);border:1px solid var(--line)}
 .prose ol li::marker{color:var(--brass2)}
 @media (max-width:600px){.gl-grp{grid-template-columns:1fr;gap:10px}.gl-grp h2{font-size:32px}.rb-dict{flex-direction:column;align-items:flex-start}}
+.art>*,.prose{min-width:0}
