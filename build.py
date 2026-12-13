@@ -124,6 +124,9 @@ TOOLS_NAV = [
  ("/ilham-galerisi/","İlham Galerisi","Beğendiklerinizi panonuza ekleyin"),
 ]
 
+LOGO_MARK = '<svg class="mk" viewBox="-2 -2 104 104" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M0 46.5V0H40.5M50.5 0H100V100H0V57"/><path d="M21.6 0V21"/><path d="M21.6 19.4L32.6 35.2H10.6Z" fill="currentColor" stroke="none"/><path stroke-linejoin="round" d="M14.2 92.6V67.3L28.3 92.6V67.3M37.2 92.6L47.4 67.3L57.6 92.6M41.2 82.8H53.6M64.8 92.6V67.3L76.1 83.4L87.3 67.3V92.6"/></svg>'
+LOGO_HTML = LOGO_MARK + '<span class="lt"><b>NAM ARCH.</b><small lang="en">DESIGN • ARCHITECTURE</small></span>'
+
 def header(path):
     def on(p): return ' class="on" aria-current="page"' if path.startswith(p) else ""
     svc_on = " on" if path.startswith("/hizmetler/") else ""
@@ -135,7 +138,7 @@ def header(path):
     return f'''<a class="skip" href="#main">İçeriğe geç</a>
 <header class="hdr">
   <div class="wrap">
-    <a href="/" class="logo" aria-label="{BR} ana sayfa"><b>NAM ARCH<i>.</i></b><small>Design • Architecture</small></a>
+    <a href="/" class="logo" aria-label="{BR} ana sayfa">{LOGO_HTML}</a>
     <nav class="nav" id="nav" aria-label="Ana menü">
       <div class="dd{svc_on}"><button aria-expanded="false" aria-controls="dd1">Hizmetler {CHEV}</button><div class="dd-m" id="dd1"><a href="/hizmetler/">Tüm hizmetler<small>Fikirden teslime ne yapıyoruz</small></a>{dd(SERVICES_NAV)}</div></div>
       <div class="dd dd-wide{proj_on}"><button aria-expanded="false" aria-controls="dd3">Projeler {CHEV}</button><div class="dd-m" id="dd3"><div><b class="dd-h">Konut</b>{pk}</div><div><b class="dd-h">Ticari mekânlar</b>{pt}</div><a class="dd-all" href="/projeler/">Tüm proje türleri</a></div></div>
@@ -156,7 +159,7 @@ def footer():
   <div class="wrap">
     <div class="fgrid">
       <div>
-        <a href="/" class="logo" aria-label="{BR} ana sayfa"><b>NAM ARCH<i>.</i></b><small>Design • Architecture</small></a>
+        <a href="/" class="logo" aria-label="{BR} ana sayfa">{LOGO_HTML}</a>
         <p class="about">{NM}; {CITY} merkezli mimarlık ve uygulama ofisi. Evlerden kafelere, mağazalardan otellere; fikirden anahtar teslime tek ekip.</p>
       </div>
       <div><h3>Hizmetler</h3><nav aria-label="Hizmetler">{lk(SERVICES_NAV)}<a href="/hakkimizda/">Hakkımızda</a></nav></div>
@@ -180,7 +183,7 @@ def footer():
 def org():
     o = {"@type":"GeneralContractor","@id":D+"/#org","name":NM,"alternateName":BR,"url":D+"/",
          "description":f"{CITY} merkezli mimari tasarım, iç mimari, inşaat ve tadilat ofisi.",
-         "image":OG("e2"),"email":SITE["email"],"sameAs":[f"https://www.instagram.com/{SITE['instagram']}/"],
+         "image":OG("e2"),"email":SITE["email"],"sameAs":[f"https://www.instagram.com/{SITE['instagram']}/"],"logo":D+"/assets/logo-512.png",
          "areaServed":{"@type":"City","name":CITY},
          "address":{"@type":"PostalAddress","addressLocality":SITE["district"] or CITY,"addressRegion":CITY,"addressCountry":"TR"},
          "knowsAbout":["Mimari tasarım","İç mimari","Anahtar teslim inşaat","Tadilat","Renovasyon"]}
@@ -236,12 +239,14 @@ def page(path, title, desc, main, crumbs=None, ld=None, og="e2", home=False, hea
 <meta name="twitter:image" content="{esc(OG(og))}">
 <meta name="geo.region" content="TR-16"><meta name="geo.placename" content="{CITY}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=5">
+<link rel="stylesheet" href="/assets/site.css?v=6">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph},ensure_ascii=False)}</script>
 <script>window.NAM={cfg};</script>
 {head_extra}
@@ -1248,8 +1253,8 @@ def build_misc():
     open(os.path.join(OUT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\n\nSitemap: {D}/sitemap.xml\n")
     open(os.path.join(OUT,"CNAME"),"w").write(D.replace("https://","")+"\n")
     open(os.path.join(OUT,".nojekyll"),"w").write("")
-    open(os.path.join(OUT,"favicon.svg"),"w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#191A18"/><path d="M14 48V16l36 32V16" fill="none" stroke="#B8925A" stroke-width="5"/></svg>')
-    open(os.path.join(OUT,"site.webmanifest"),"w",encoding="utf-8").write(json.dumps({"name":NM,"short_name":BR,"start_url":"/","display":"standalone","background_color":"#191A18","theme_color":"#191A18","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}]},ensure_ascii=False))
+    open(os.path.join(OUT,"favicon.svg"),"w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 128 128"><rect x="-14" y="-14" width="128" height="128" rx="14" fill="#191A18"/><g fill="none" stroke="#E2D9CB" stroke-width="4.2" color="#E2D9CB"><path d="M0 46.5V0H40.5M50.5 0H100V100H0V57"/><path d="M21.6 0V21"/><path d="M21.6 19.4L32.6 35.2H10.6Z" fill="currentColor" stroke="none"/><path stroke-linejoin="round" d="M14.2 92.6V67.3L28.3 92.6V67.3M37.2 92.6L47.4 67.3L57.6 92.6M41.2 82.8H53.6M64.8 92.6V67.3L76.1 83.4L87.3 67.3V92.6"/></g></svg>')
+    open(os.path.join(OUT,"site.webmanifest"),"w",encoding="utf-8").write(json.dumps({"name":NM,"short_name":BR,"start_url":"/","display":"standalone","background_color":"#191A18","theme_color":"#191A18","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"},{"src":"/assets/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/assets/logo-512.png","sizes":"512x512","type":"image/png"}]},ensure_ascii=False))
 
 if __name__=="__main__":
     build_home(); build_services(); build_projects(); build_gallery(); build_calc(); build_quiz(); build_planner(); build_blog(); build_static(); build_wizard(); build_regions_pages(); build_misc()

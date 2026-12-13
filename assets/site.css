@@ -493,3 +493,12 @@ footer{border-top:1px solid var(--line);padding:clamp(56px,7vw,90px) 0 calc(36px
 .rlinks{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:40px;font-size:15px}
 .rlinks b{font-weight:500;color:var(--mute);width:100%}
 .rlinks a{color:var(--brass2);border-bottom:1px solid rgba(207,174,124,.4)}
+
+/* ---------- v6: logo ---------- */
+.logo{flex-direction:row;align-items:center;gap:13px}
+.logo .mk{width:44px;height:44px;flex-shrink:0;color:var(--stone)}
+.logo .lt{display:flex;flex-direction:column;line-height:1}
+.logo .lt b{font-weight:600;font-size:20px;letter-spacing:.06em;font-variation-settings:"wdth" 112}
+.logo .lt small{font-size:9.5px;letter-spacing:.24em;margin-top:6px}
+footer .logo .mk{width:52px;height:52px}
+@media (max-width:420px){.logo .mk{width:38px;height:38px}.logo .lt b{font-size:18px}}
