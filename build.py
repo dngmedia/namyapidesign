@@ -14,8 +14,8 @@ SITE = {
     "brand": "Nam Arch.",
     "domain": "https://namyapidesign.com",
     "city": "Bursa",                 # yerel SEO için şehir
-    "phone": "",                     # örn: "+90 532 000 00 00"  (boşsa sitede gizlenir)
-    "whatsapp": "",                  # örn: "905320000000"  (boşsa form e-postaya gider)
+    "phone": "+90 531 408 10 77",    # örn: "+90 532 000 00 00"  (boşsa sitede gizlenir)
+    "whatsapp": "905314081077",      # örn: "905320000000"  (boşsa form e-postaya gider)
     "email": "info@namyapidesign.com",
     "address": "",                   # örn: "Fethiye Mah. ... No:1, Nilüfer/Bursa"
     "district": "",                  # örn: "Nilüfer"
