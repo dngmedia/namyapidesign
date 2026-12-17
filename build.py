@@ -172,6 +172,7 @@ def footer():
     </div>
     <div class="fareas"><b>Hizmet bölgeleri</b>{"".join(f'<a href="/bolgeler/{r["slug"]}/">{r["name"]}</a>' for r in REGIONS)}<a href="/bolgeler/">Tüm bölgeler</a></div>
     <div class="fbot"><p>© <span id="yr">2026</span> {NM}. Tüm hakları saklıdır.</p><p><a href="/hakkimizda/">Hakkımızda</a> &nbsp; <a href="/iletisim/">İletişim</a></p></div>
+    <p class="fcred"><a href="https://dijitalduran.com" target="_blank" rel="noopener" title="Dijital Duran · Bursa web tasarım ve dijital ajans">Bu site <b><i aria-hidden="true"></i>Dijital Duran</b> tarafından tasarlanıp geliştirildi.</a></p>
   </div>
 </footer>
 <a class="wa" href="/iletisim/" target="_blank" rel="noopener" aria-label="WhatsApp ile yazın">{ICON_WA}</a>
@@ -249,7 +250,7 @@ def page(path, title, desc, main, crumbs=None, ld=None, og="e2", home=False, hea
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/site.css?v=9">
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph},ensure_ascii=False)}</script>
 <script>window.NAM={cfg};</script>
 {head_extra}

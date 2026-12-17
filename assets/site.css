@@ -531,3 +531,12 @@ footer .logo .mk{width:52px;height:52px}
 .prose ol li::marker{color:var(--brass2)}
 @media (max-width:600px){.gl-grp{grid-template-columns:1fr;gap:10px}.gl-grp h2{font-size:32px}.rb-dict{flex-direction:column;align-items:flex-start}}
 .art>*,.prose{min-width:0}
+
+/* ---------- v9: geliştirici imzası ---------- */
+.fcred{margin-top:18px;font-size:12.5px;color:var(--mute);text-align:center;letter-spacing:.01em}
+.fcred a{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;opacity:.75;transition:opacity .2s}
+.fcred a:hover{opacity:1}
+.fcred b{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--stone);letter-spacing:-.02em}
+.fcred i{width:6px;height:6px;border-radius:50%;background:#EEE9DF;display:inline-block;transition:transform .4s}
+.fcred a:hover i{transform:scale(1.6)}
+@media (max-width:700px){.fcred{padding:0 64px 64px}}
